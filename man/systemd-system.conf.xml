@@ -677,6 +677,20 @@
 
         <xi:include href="version-info.xml" xpointer="v258"/></listitem>
       </varlistentry>
+
+      <varlistentry>
+        <term><varname>DefaultUMask=</varname></term>
+
+        <listitem><para>Takes an access mode in octal notation, as for <varname>UMask=</varname>. This is used
+        as the default file mode creation mask for units which do not set <varname>UMask=</varname>
+        themselves, in their unit file or in a drop-in. A unit that sets <varname>UMask=</varname> keeps its own
+        value, whether stricter or looser than this default. If unset or set to the empty string, the system
+        manager uses 0022 and the user manager passes on its own umask, as before. See
+        <citerefentry><refentrytitle>systemd.exec</refentrytitle><manvolnum>5</manvolnum></citerefentry>
+        for the details.</para>
+
+        <xi:include href="version-info.xml" xpointer="v264"/></listitem>
+      </varlistentry>
     </variablelist>
   </refsect1>
 

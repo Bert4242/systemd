@@ -4663,6 +4663,8 @@ int manager_set_unit_defaults(Manager *m, const UnitDefaults *defaults) {
 
         m->defaults.restrict_suid_sgid = defaults->restrict_suid_sgid;
 
+        m->defaults.umask = defaults->umask;
+
         m->defaults.start_limit = defaults->start_limit;
 
         m->defaults.memory_accounting = defaults->memory_accounting;
@@ -5590,11 +5592,37 @@ void unit_defaults_init(UnitDefaults *defaults, RuntimeScope scope) {
                         [PRESSURE_IO]     = { .watch = CGROUP_PRESSURE_WATCH_AUTO, .threshold_usec = PRESSURE_DEFAULT_THRESHOLD_USEC },
                 },
 
+                .umask = MODE_INVALID,
+
                 .oom_policy = OOM_STOP,
                 .oom_score_adjust_set = false,
 
                 .memory_zswap_writeback = true,
         };
+}
+
+mode_t manager_default_umask(const Manager *m) {
+        mode_t mask;
+        int r;
+
+        assert(m);
+
+        if (m->defaults.umask != MODE_INVALID)
+                return m->defaults.umask;
+
+        /* The system manager uses a fixed, documented default. */
+        if (MANAGER_IS_SYSTEM(m))
+                return 0022;
+
+        /* The user manager might have its umask redefined by PAM or UMask=. In this case let the units it
+         * manages inherit this value by default. */
+        r = get_process_umask(/* pid= */ 0, &mask);
+        if (r < 0) {
+                log_debug_errno(r, "Failed to read umask of user manager, using 0022: %m");
+                return 0022;
+        }
+
+        return mask;
 }
 
 void unit_defaults_done(UnitDefaults *defaults) {

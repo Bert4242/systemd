@@ -200,16 +200,14 @@ static void unit_init(Unit *u) {
 
                 ec->restrict_suid_sgid = u->manager->defaults.restrict_suid_sgid;
 
+                /* Units can still override this through UMask= in their own unit file or drop-ins,
+                 * which are parsed after this. */
+                ec->umask = manager_default_umask(u->manager);
+
                 if (MANAGER_IS_SYSTEM(u->manager))
                         ec->keyring_mode = EXEC_KEYRING_SHARED;
-                else {
+                else
                         ec->keyring_mode = EXEC_KEYRING_INHERIT;
-
-                        /* User manager might have its umask redefined by PAM or UMask=. In this
-                         * case let the units it manages inherit this value by default. They can
-                         * still tune this value through their own unit file */
-                        (void) get_process_umask(/* pid= */ 0, &ec->umask);
-                }
         }
 
         kc = unit_get_kill_context(u);

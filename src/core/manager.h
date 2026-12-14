@@ -170,6 +170,8 @@ typedef struct UnitDefaults {
 
         bool restrict_suid_sgid;
 
+        mode_t umask; /* MODE_INVALID if not configured */
+
         OOMPolicy oom_policy;
         int oom_score_adjust;
         bool oom_score_adjust_set;
@@ -766,6 +768,8 @@ int update_first_boot_file(bool b);
 
 void unit_defaults_init(UnitDefaults *defaults, RuntimeScope scope);
 void unit_defaults_done(UnitDefaults *defaults);
+
+mode_t manager_default_umask(const Manager *m);
 
 enum {
         /* most important … */
